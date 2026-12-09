@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
+      <stop offset="60%" stop-color="#fde047" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="185" r="175" fill="url(#glow)"/>
+  <!-- Subtle light rays -->
+  <g stroke="#fef08a" stroke-width="5" stroke-linecap="round" opacity="0.55">
+    <line x1="256" y1="56" x2="256" y2="86"/>
+    <line x1="176" y1="84" x2="192" y2="110"/>
+    <line x1="336" y1="84" x2="320" y2="110"/>
+    <line x1="126" y1="146" x2="152" y2="160"/>
+    <line x1="386" y1="146" x2="360" y2="160"/>
+  </g>
+  <!-- Subtle Golden Cross above open Bible -->
+  <rect x="244" y="98" width="24" height="126" rx="10" fill="url(#gold)"/>
+  <rect x="202" y="134" width="108" height="24" rx="10" fill="url(#gold)"/>
+  <!-- Open Bible shadow -->
+  <path d="M84 268 Q170 242 256 278 Q342 242 428 268 L428 408 Q342 380 256 414 Q170 380 84 408 Z" fill="#0f172a" opacity="0.22" transform="translate(0,12)"/>
+  <!-- Bible Cover -->
+  <path d="M80 264 Q168 238 256 274 Q344 238 432 264 L432 404 Q344 376 256 410 Q168 376 80 404 Z" fill="#0f4c5c"/>
+  <!-- Left Page -->
+  <path d="M96 254 Q174 232 252 268 L252 392 Q174 360 96 386 Z" fill="#f8fafc"/>
+  <!-- Right Page -->
+  <path d="M416 254 Q338 232 260 268 L260 392 Q338 360 416 386 Z" fill="#f1f5f9"/>
+  <!-- Page lines -->
+  <g stroke="#94a3b8" stroke-width="6" stroke-linecap="round" opacity="0.55">
+    <path d="M124 286 Q178 274 230 294" fill="none"/>
+    <path d="M124 316 Q178 304 230 324" fill="none"/>
+    <path d="M124 346 Q178 334 230 354" fill="none"/>
+    <path d="M388 286 Q334 274 282 294" fill="none"/>
+    <path d="M388 316 Q334 304 282 324" fill="none"/>
+    <path d="M388 346 Q334 334 282 354" fill="none"/>
+  </g>
+  <!-- Ribbon bookmark -->
+  <path d="M246 392 L266 392 L266 446 L256 432 L246 446 Z" fill="#facc15"/>
+</svg>

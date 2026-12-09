@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Legado" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#0284C7</item>
+        <item name="android:navigationBarColor">#F0F9FF</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

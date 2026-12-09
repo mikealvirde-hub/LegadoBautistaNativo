@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Legado Bautista" />
+  <title>Legado Bautista — Devocionario, Biblia RVR1960, Himnario e Historia</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --bg-soft: #e0f2fe;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --mint: #0d9488;
+      --mint-bg: #ccfbf1;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --indigo: #4338ca;
+      --indigo-bg: #e0e7ff;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 55%, #f8fafc 100%);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      color: #ffffff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .hdr-btn:hover, .hdr-btn:active { background: rgba(255, 255, 255, 0.35); }
+    .streak-pill {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Color-Coded Navigation Tabs */
+    .nav-wrap {
+      background: #ffffff;
+      border-bottom: 2px solid #e2e8f0;
+      position: sticky;
+      top: var(--hdr-h, 66px);
+      z-index: 35;
+      padding: 8px 10px;
+    }
+    .nav-tabs {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 1 0 auto; min-width: 74px; }
+    .tab-btn {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+      color: #0f172a;
+      text-align: center;
+    }
+    .tab-btn .t-ico { font-size: 1.15rem; line-height: 1; }
+    .tab-btn[data-tab="perfil"]     { background: #ffe4e6; color: #be123c; }
+    .tab-btn[data-tab="himnario"]   { background: #f3e8ff; color: #6b21a8; }
+    .tab-btn[data-tab="devocional"] { background: #e0f2fe; color: #0369a1; }
+    .tab-btn[data-tab="temas"]      { background: #dcfce7; color: #15803d; }
+    .tab-btn[data-tab="biblia"]     { background: #e0e7ff; color: #3730a3; }
+    .tab-btn[data-tab="diario"]     { background: #fef3c7; color: #92400e; }
+    .tab-btn[data-tab="respaldo"]   { background: #ccfbf1; color: #115e59; }
+
+    .tab-btn.active {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      border-color: currentColor;
+    }
+    .tab-btn[data-tab="perfil"].active     { background: #e11d48; color: #ffffff; border-color: #be123c; }
+    .tab-btn[data-tab="himnario"].active   { background: #9333ea; color: #ffffff; border-color: #7e22ce; }
+    .tab-btn[data-tab="devocional"].active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .tab-btn[data-tab="temas"].active      { background: #16a34a; color: #ffffff; border-color: #15803d; }
+    .tab-btn[data-tab="biblia"].active     { background: #4338ca; color: #ffffff; border-color: #312e81; }
+    .tab-btn[data-tab="diario"].active     { background: #d97706; color: #ffffff; border-color: #b45309; }
+    .tab-btn[data-tab="respaldo"].active   { background: #0d9488; color: #ffffff; border-color: #0f766e; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Components */
+    .card {
+      background: var(--surface);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .verse-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .verse-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: Georgia, 'Times New Roman', serif;
+      line-height: 1.65;
+    }
+    .verse-ref {
+      margin-top: 8px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 0.92rem;
+    }
+    .section-block {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .section-block h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--mint);
+      margin-bottom: 6px;
+    }
+    .prayer-block {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .prayer-block h4 { color: #b45309; }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-mint { background: var(--mint); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-soft { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 9px; }
+
+    /* Grid layouts for tablet & mobile */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .theme-card {
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .theme-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .theme-card.selected { border-color: #0f172a; box-shadow: 0 4px 12px rgba(15,23,42,0.15); }
+    .theme-card .tc-emoji { font-size: 1.5rem; margin-bottom: 4px; }
+    .theme-card .tc-name { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
+    .theme-card .tc-desc { font-size: 0.78rem; color: #334155; margin-top: 2px; }
+
+    /* Bible Reader */
+    .bible-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .bible-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.08rem;
+      line-height: 1.85;
+      color: #0f172a;
+      text-align: left;
+      word-wrap: break-word;
+    }
+    .v-num {
+      display: inline-block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border-radius: 6px;
+      padding: 0 5px;
+      margin: 0 3px;
+      vertical-align: super;
+      line-height: 1.4;
+    }
+    .v-chunk {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 1px 2px;
+      transition: background 0.15s;
+    }
+    .v-chunk:hover { background: #fef9c3; }
+    .search-result-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .search-result-item:hover { background: #e0f2fe; }
+    mark { background: #fde047; padding: 0 2px; border-radius: 3px; }
+
+    /* Subtabs for Diary */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .subtab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .subtab.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .entry-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .entry-item.answered {
+      border-left-color: var(--green);
+      background: #f0fdf4;
+    }
+    .entry-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.7rem; font-weight: 900; color: var(--primary-dark); }
+    .stat-lbl { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 100;
+      transition: transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Tablet & Desktop breakpoints (Alldocube 80 Mini Turbo & wider) */
+    @media (min-width: 720px) {
+      .nav-tabs { gap: 8px; }
+      .tab-btn { font-size: 0.86rem; padding: 10px 8px; }
+      .grid-2 { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+      .themes-grid { grid-template-columns: repeat(4, 1fr); }
+      .bible-controls { grid-template-columns: 160px 1fr 140px auto; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+
+    /* ===== v2: Perfil, Devocional, Artículos de fe, Himnario ===== */
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .hero-card {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #fff1f2 0%, #e0f2fe 60%, #ccfbf1 100%);
+      border: 1px solid #fecdd3; border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    .hero-avatar {
+      width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(2,132,199,.35);
+    }
+    .hero-avatar svg { width: 100%; height: 100%; display: block; }
+    .hero-hello { font-size: 1.35rem; font-weight: 900; color: #0f172a; line-height: 1.2; word-break: break-word; }
+    .hero-sub { font-size: .9rem; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+    .name-box { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .name-box h4 { font-size: .92rem; font-weight: 800; color: #be123c; margin-bottom: 8px; }
+    .quick-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 4px; }
+    .dev-wrap { max-width: 780px; margin: 0 auto; }
+    .action-label { font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin: 16px 0 2px; }
+    .explore-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .explore-bar .btn { flex: 0 0 auto; }
+    .explore-bar .grow { flex: 1 1 auto; }
+    .btn.is-saved { background: #0f766e; }
+    .subtabs.green .subtab.active { background: var(--green); border-color: var(--green); }
+    .subtabs.violet .subtab.active { background: #9333ea; border-color: #9333ea; }
+    .art-card { background: #fff; border: 1px solid #bbf7d0; border-left: 5px solid var(--green); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .art-card summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .art-card summary::-webkit-details-marker { display: none; }
+    .art-card summary::after { content: '▾'; margin-left: auto; color: var(--text-muted); transition: transform .15s; }
+    .art-card[open] summary::after { transform: rotate(180deg); }
+    .art-num { background: #dcfce7; color: #15803d; border-radius: 999px; min-width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 900; flex-shrink: 0; }
+    .art-body { padding: 0 14px 14px; }
+    .art-simple { background: #fefce8; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; font-size: .95rem; margin-bottom: 10px; }
+    .art-h { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #15803d; }
+    .art-orig { margin-top: 12px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; overflow: hidden; }
+    .art-orig > summary { list-style: none; cursor: pointer; padding: 11px 13px; font-weight: 800; color: #92400e; font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+    .art-orig > summary::-webkit-details-marker { display: none; }
+    .art-orig > summary::after { content: '▾'; margin-left: auto; transition: transform .15s; }
+    .art-orig[open] > summary::after { transform: rotate(180deg); }
+    .orig-body { padding: 2px 13px 13px; }
+    .orig-p { text-align: justify; hyphens: auto; font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; line-height: 1.65; margin: 6px 0 8px; }
+    .orig-list { margin: 6px 0 4px 20px; font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; line-height: 1.6; text-align: justify; hyphens: auto; }
+    .orig-list li { margin-bottom: 10px; }
+    .orig-ref { font-family: system-ui, sans-serif; font-size: .78rem; color: #92400e; background: #fef3c7; border-radius: 8px; padding: 6px 9px; margin-top: 5px; text-align: left; line-height: 1.4; }
+    .orig-sec h5 { font-size: .8rem; font-weight: 900; letter-spacing: .05em; color: #b45309; margin-top: 12px; }
+    .tab-btn span:last-child { line-height: 1.1; text-align: center; }
+    .art-body ul { margin: 6px 0 10px 18px; font-size: .95rem; }
+    .art-body li { margin-bottom: 5px; }
+    .art-refs { font-size: .82rem; color: #334155; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; }
+    .art-refs strong { color: #15803d; }
+    .hymn-controls { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+    .hymn-controls .search-row { display: flex; gap: 8px; }
+    .hymn-count { font-size: .82rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+    .hymn-list { max-height: 62dvh; overflow-y: auto; border: 1px solid #e9d5ff; border-radius: 14px; background: #faf5ff; padding: 6px; -webkit-overflow-scrolling: touch; }
+    .hymn-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1px solid #ede9fe; border-radius: 11px; padding: 9px 11px; margin-bottom: 5px; cursor: pointer; font-family: inherit; color: var(--text); }
+    .hymn-row:hover, .hymn-row:active { background: #f3e8ff; }
+    .hymn-num { background: #f3e8ff; color: #6b21a8; font-weight: 900; font-size: .85rem; min-width: 44px; text-align: center; padding: 4px 6px; border-radius: 9px; flex-shrink: 0; }
+    .hymn-title { font-weight: 700; font-size: .95rem; flex: 1; }
+    .hymn-sep { font-size: .78rem; font-weight: 800; color: #6b21a8; padding: 8px 6px 4px; text-transform: uppercase; letter-spacing: .03em; }
+    .hymn-head { font-size: 1.25rem; font-weight: 900; color: #581c87; line-height: 1.25; }
+    .hymn-text { font-family: Georgia, 'Times New Roman', serif; font-size: 1.1rem; line-height: 1.8; color: #0f172a; }
+    .stanza { margin-bottom: 16px; }
+    .stanza.coro { background: #faf5ff; border-left: 4px solid #a855f7; border-radius: 10px; padding: 10px 12px; font-style: italic; }
+    .stanza.coro::before { content: 'CORO'; display: block; font-family: system-ui, sans-serif; font-style: normal; font-size: .72rem; font-weight: 900; letter-spacing: .08em; color: #7e22ce; margin-bottom: 2px; }
+    .st-num { font-family: system-ui, sans-serif; font-weight: 900; color: #7e22ce; font-size: .92rem; }
+    .saved-text { font-family: Georgia, serif; font-size: 1rem; }
+    .fav-hymn-chip { display: inline-flex; align-items: center; gap: 6px; background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: .85rem; margin: 0 6px 6px 0; cursor: pointer; font-family: inherit; }
+    @media (min-width: 720px) {
+      .quick-actions { grid-template-columns: repeat(3, 1fr); }
+      .hymn-controls { grid-template-columns: 190px 1fr; }
+      .hymn-list { max-height: 66dvh; }
+    }
+
+
+    /* ===== v4: nuevas pestañas ===== */
+    .tab-btn[data-tab="historia"]   { background: #ffedd5; color: #9a3412; }
+    .tab-btn[data-tab="principios"] { background: #dbeafe; color: #1d4ed8; }
+    .tab-btn[data-tab="articulos"]  { background: #ecfccb; color: #3f6212; }
+    .tab-btn[data-tab="unfbmm"]     { background: #f1e3f6; color: #7b4a8c; }
+    .tab-btn[data-tab="historia"].active   { background: #ea580c; color: #fff; border-color: #9a3412; }
+    .tab-btn[data-tab="principios"].active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+    .tab-btn[data-tab="articulos"].active  { background: #65a30d; color: #fff; border-color: #3f6212; }
+    .tab-btn[data-tab="unfbmm"].active     { background: #a46bb5; color: #fff; border-color: #7b4a8c; }
+    .tab-btn { max-width: 104px; }
+    .tab-btn span:last-child { font-size: .72rem; }
+    .t-ico img { height: 22px; width: auto; display: block; }
+    .credit { margin-top: 22px; padding-top: 14px; border-top: 1px dashed #cbd5e1; text-align: center; color: #475569;
+      font-family: 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.02rem; letter-spacing: .02em; }
+    .credit b { font-weight: 700; color: #0f172a; }
+    .credit::before { content: '✦'; display: block; color: #94a3b8; font-style: normal; margin-bottom: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+    .chip { border: 1px solid #fed7aa; background: #fff7ed; color: #9a3412; border-radius: 999px; padding: 6px 12px; font-size: .8rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .chips.blue .chip { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    .scroll-target { scroll-margin-top: calc(var(--hdr-h, 66px) + 70px); }
+    .h-1 { font-size: 1.25rem; font-weight: 900; color: #9a3412; margin: 20px 0 6px; border-bottom: 2px solid #fed7aa; padding-bottom: 4px; }
+    .h-2 { font-size: 1.08rem; font-weight: 900; color: #c2410c; margin: 16px 0 6px; }
+    .hist-li { font-size: .95rem; background: #fff7ed; border-left: 4px solid #fdba74; border-radius: 8px; padding: 7px 10px; margin: 5px 0; }
+    .hist-credit { text-align: right; font-style: italic; color: #475569; margin-top: 14px; font-family: Georgia, serif; }
+    .pr-card { background: #fff; border: 1px solid #bfdbfe; border-left: 5px solid #2563eb; border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .pr-card > summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; gap: 10px; align-items: center; }
+    .pr-card > summary::-webkit-details-marker { display: none; }
+    .pr-card > summary::after { content: '▾'; margin-left: auto; color: var(--text-muted); transition: transform .15s; }
+    .pr-card[open] > summary::after { transform: rotate(180deg); }
+    .pr-num { background: #dbeafe; color: #1d4ed8; border-radius: 999px; min-width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: .85rem; flex-shrink: 0; }
+    .pr-cat { font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #1d4ed8; }
+    .pr-title { font-style: italic; font-weight: 800; font-size: 1rem; }
+    .pr-body { padding: 0 14px 14px; }
+    .pr-h { font-size: .9rem; font-weight: 900; color: #1e40af; letter-spacing: .02em; margin: 14px 0 2px; }
+    .pr-q { border-left: 4px solid #93c5fd; background: #eff6ff; padding: 8px 12px; border-radius: 8px; font-family: Georgia, serif; font-style: italic; margin: 10px 0; text-align: justify; }
+    .pr-ul { margin: 4px 0 8px 18px; font-family: Georgia, serif; line-height: 1.6; font-style: italic; }
+    .pr-intro { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 4px 14px 10px; margin-bottom: 14px; }
+    .pr-intro h3 { font-size: 1.05rem; font-weight: 900; color: #1d4ed8; margin: 10px 0 4px; }
+    /* UNFBMM — lila y blanco */
+    #panel-unfbmm { --lila: #ba8fbd; --lila-d: #7b4a8c; --lila-l: #f7eefa; }
+    .unf-card { background: #fff; border: 2px solid var(--lila); border-radius: 18px; padding: 16px; box-shadow: 0 6px 20px rgba(123,74,140,.15); }
+    .unf-hero { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #fff 0%, var(--lila-l) 100%); border: 1px solid #e6d3ec; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .unf-logo { height: 120px; width: auto; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(123,74,140,.3)); }
+    .unf-title { font-size: 1.12rem; font-weight: 900; color: var(--lila-d); line-height: 1.25; }
+    .unf-motto { font-family: Georgia, serif; font-style: italic; color: #5b3a66; margin-top: 6px; font-size: .95rem; }
+    .unf-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .unf-btn { background: var(--lila-d); color: #fff; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; font-family: inherit; cursor: pointer; font-size: .9rem; }
+    .unf-btn:disabled { opacity: .6; }
+    .unf-btn.light { background: var(--lila-l); color: var(--lila-d); border: 1px solid var(--lila); }
+    .unf-status { font-size: .8rem; font-weight: 700; color: #6b5176; }
+    .unf-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid #e6d3ec; border-left: 6px solid var(--lila); border-radius: 14px; padding: 13px; margin-bottom: 9px; cursor: pointer; font-family: inherit; color: var(--text); }
+    .unf-item:active, .unf-item:hover { background: var(--lila-l); }
+    .unf-ico { font-size: 1.6rem; }
+    .unf-it { font-weight: 900; color: var(--lila-d); }
+    .unf-ds { font-size: .82rem; color: var(--text-muted); font-weight: 600; }
+    .unf-body img { max-width: 100%; height: auto; border-radius: 10px; }
+    .unf-body h3 { color: var(--lila-d); font-size: 1.15rem; font-weight: 900; margin: 18px 0 8px; border-bottom: 2px solid #e6d3ec; padding-bottom: 3px; }
+    .unf-body a { color: var(--lila-d); font-weight: 800; }
+    .unf-body p, .unf-body li { font-size: .96rem; margin: 6px 0; }
+    .unf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .unf-grid figure { margin: 0; text-align: center; background: var(--lila-l); border: 1px solid #e6d3ec; border-radius: 12px; padding: 8px; }
+    .unf-grid figcaption { font-size: .78rem; font-weight: 800; color: var(--lila-d); margin-top: 4px; }
+    .unf-wide { margin: 8px 0; text-align: center; }
+    .unf-links { list-style: none; padding: 0; margin: 10px 0; }
+    .unf-links li { margin: 8px 0; }
+    .unf-links a { display: block; background: var(--lila-l); border: 1px solid var(--lila); border-radius: 12px; padding: 11px 13px; text-decoration: none; }
+    @media (min-width: 720px) { .unf-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    @media (max-width: 420px) {
+      .tab-btn { font-size: 0.72rem; padding: 8px 3px; }
+      .brand-title { font-size: 1.05rem; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="Legado Bautista" />
+        <div>
+          <div class="brand-title">Legado Bautista</div>
+          <div class="brand-sub" id="userGreeting">Sola Scriptura • Biblia RVR1960</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <span class="streak-pill" title="Días de lectura devocional">🔥 <span id="hdrStreak">0</span> días</span>
+        <button class="hdr-btn" onclick="changeFont(-0.08)" title="Reducir texto">A-</button>
+        <button class="hdr-btn" onclick="changeFont(0.08)" title="Aumentar texto">A+</button>
+        <button class="hdr-btn" id="installBtn" style="display:none; background:#facc15; color:#0f172a; border-color:#eab308;">📲 Instalar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrap" aria-label="Navegación principal">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="perfil" onclick="switchTab('perfil')">
+        <span class="t-ico">👤</span><span>Mi Perfil</span>
+      </button>
+      <button class="tab-btn" data-tab="historia" onclick="switchTab('historia')">
+        <span class="t-ico">🏛️</span><span>Historia Bautista</span>
+      </button>
+      <button class="tab-btn" data-tab="devocional" onclick="switchTab('devocional')">
+        <span class="t-ico">🌅</span><span>Devocional</span>
+      </button>
+      <button class="tab-btn" data-tab="temas" onclick="switchTab('temas')">
+        <span class="t-ico">🧭</span><span>Temas</span>
+      </button>
+      <button class="tab-btn" data-tab="principios" onclick="switchTab('principios')">
+        <span class="t-ico">⚖️</span><span>Principios Doctrinales</span>
+      </button>
+      <button class="tab-btn" data-tab="articulos" onclick="switchTab('articulos')">
+        <span class="t-ico">📜</span><span>Artículos de fe</span>
+      </button>
+      <button class="tab-btn" data-tab="biblia" onclick="switchTab('biblia')">
+        <span class="t-ico">📖</span><span>Biblia</span>
+      </button>
+      <button class="tab-btn" data-tab="himnario" onclick="switchTab('himnario')">
+        <span class="t-ico">🎵</span><span>Himnario</span>
+      </button>
+      <button class="tab-btn" data-tab="unfbmm" onclick="switchTab('unfbmm')">
+        <span class="t-ico"><img src="./unfbmm_logo.png" alt=""></span><span>UNFBMM</span>
+      </button>
+      <button class="tab-btn" data-tab="diario" onclick="switchTab('diario')">
+        <span class="t-ico">🙏</span><span>Mi Diario</span>
+      </button>
+      <button class="tab-btn" data-tab="respaldo" onclick="switchTab('respaldo')">
+        <span class="t-ico">💾</span><span>Respaldo</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: MI PERFIL (inicio) -->
+    <section id="panel-perfil" class="panel active">
+      <div class="card">
+        <div class="hero-card">
+          <div class="hero-avatar" id="heroAvatar" role="img" aria-label="Paloma, símbolo del Espíritu Santo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0f766e"/></radialGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#g)"/><g stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" opacity=".85"><path d="M60 8v10M24 22l7 7M96 22l-7 7M10 52h10M110 52h-10"/></g><g fill="url(#w)" stroke="#0c4a6e" stroke-width="1.2" stroke-linejoin="round"><!-- tail --><path d="M44 82 C34 88 26 96 18 102 C30 102 42 98 54 90 Z"/><!-- far wing --><path d="M58 60 C52 42 58 24 74 14 C72 30 70 42 70 56 Z" opacity=".85"/><!-- body --><path d="M40 80 C42 64 58 54 74 56 C82 57 88 52 88 46 C88 40 92 38 98 40 C94 42 94 46 92 50 C90 62 80 72 66 78 C58 82 48 84 40 80 Z"/><!-- near wing --><path d="M52 70 C40 52 44 30 66 18 C64 34 66 48 74 58 C80 64 70 74 52 70 Z"/><!-- head --><circle cx="86" cy="46" r="8"/></g><path d="M93 45 L103 48 L93 50 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1"/><circle cx="88" cy="44" r="1.6" fill="#0c4a6e"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"><path d="M60 100c10-4 22-6 34-4"/></g><!-- olive leaf in beak --><path d="M99 49 C106 52 110 58 112 64 C104 62 99 57 99 49 Z" fill="#86efac" stroke="#166534" stroke-width="1"/></svg></div>
+          <div>
+            <div class="hero-hello" id="heroHello">¡Bienvenido a Legado Bautista!</div>
+            <div class="hero-sub">Tu espacio para leer la Palabra, orar y cantar.</div>
+          </div>
+        </div>
+
+        <div class="name-box">
+          <h4 id="nameBoxTitle">👋 ¿Cómo te llamas? Así tu app será solo tuya</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="profileNameInput" placeholder="Tu nombre (ej. José, Mamá, Familia Pérez...)" style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') saveProfileName()" />
+            <button class="btn btn-mint" onclick="saveProfileName()">Guardar nombre</button>
+          </div>
+        </div>
+
+        <h2 class="card-title" style="margin-bottom:0;">📊 Mi Progreso Personal</h2>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl">🔥 Racha de días</div></div>
+          <div class="stat-box"><div class="stat-num" id="statDevs">0</div><div class="stat-lbl">🌅 Devocionales leídos</div></div>
+          <div class="stat-box"><div class="stat-num" id="statChapters">0</div><div class="stat-lbl">📖 Capítulos leídos</div></div>
+          <div class="stat-box"><div class="stat-num" id="statAnswered">0</div><div class="stat-lbl">🙌 Oraciones respondidas</div></div>
+          <div class="stat-box"><div class="stat-num" id="statSaved">0</div><div class="stat-lbl">📌 Versículos guardados</div></div>
+          <div class="stat-box"><div class="stat-num" id="statHymns">0</div><div class="stat-lbl">🎵 Himnos favoritos</div></div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="switchTab('devocional')">🌅 Devocional de hoy</button>
+          <button class="btn btn-indigo" onclick="switchTab('biblia')">📖 Seguir leyendo la Biblia</button>
+          <button class="btn btn-mint" onclick="switchTab('himnario')" style="background:#9333ea;">🎵 Abrir el Himnario</button>
+        </div>
+        <div class="credit">Creado por <b>José Miguel Alvirde Malagón</b></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORIA BAUTISTA -->
+    <section id="panel-historia" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h2 class="card-title" style="margin:0;">🏛️ Historia Bautista</h2>
+          <span class="badge" id="historiaStatusBadge" style="background:#ffedd5; color:#9a3412;">⏳ Cargando...</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Breve historia de los bautistas en México y de la Convención Nacional Bautista de México. Disponible sin conexión.</p>
+        <div class="chips" id="historiaChips"></div>
+        <div id="historiaBody"></div>
+        <div class="btn-row">
+          <a class="btn btn-soft btn-sm" id="histPdfLink" href="./Historia_Bautistas_en_Mexico.pdf" target="_blank" rel="noopener" style="text-decoration:none;">📄 Abrir PDF original</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEVOCIONAL DEL DÍA -->
+    <section id="panel-devocional" class="panel">
+      <div class="dev-wrap">
+        <div class="card" id="devotionalCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span class="badge" id="devThemeBadge" style="background:#e0f2fe; color:#0369a1;">⚓ Fe y Confianza</span>
+            <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);" id="devDateLabel">Hoy</span>
+          </div>
+          <h2 class="card-title" id="devTitle">Cargando devocional...</h2>
+          <div class="verse-box">
+            <div class="verse-text" id="devVerse"></div>
+            <div class="verse-ref" id="devRef"></div>
+          </div>
+          <div class="section-block">
+            <h4>📚 Contexto Bíblico y Aplicación</h4>
+            <p id="devContext"></p>
+          </div>
+          <div class="section-block prayer-block">
+            <h4>🙏 Oración Guiada</h4>
+            <p id="devPrayer"></p>
+          </div>
+
+          <div class="action-label">Este versículo</div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn btn-green" id="btnMarkRead" onclick="markDevotionalRead()">✅ Marcar leído hoy</button>
+            <button class="btn btn-mint" id="btnSaveVerse" onclick="saveCurrentDevVerse()">📌 Guardar versículo</button>
+            <button class="btn btn-amber" onclick="saveCurrentDevFav()">⭐ Favorito</button>
+            <button class="btn btn-indigo" onclick="openDevotionalInBible()">📖 Leer capítulo</button>
+            <button class="btn btn-soft" onclick="copyCurrentDev()">📋 Copiar</button>
+          </div>
+
+          <div class="action-label">Otro versículo</div>
+          <div class="explore-bar">
+            <button class="btn btn-primary" onclick="stepDevotional(-1)" aria-label="Devocional anterior">⬅️ Anterior</button>
+            <button class="btn btn-mint grow" onclick="generateInfiniteBibleDevotional()">🎲 Generar versículo</button>
+            <button class="btn btn-primary" onclick="stepDevotional(1)" aria-label="Devocional siguiente">Siguiente ➡️</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-soft" style="width:100%;" onclick="loadTodayDevotional()">📅 Volver al devocional de hoy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">✍️ Mi Reflexión de Hoy</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+            ¿Qué te habló Dios hoy a través de este pasaje? Se guarda en privado en tu dispositivo.
+          </p>
+          <textarea id="quickNoteInput" rows="3" placeholder="Escribe aquí tu reflexión o petición personal..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-amber" style="width:100%;" onclick="saveQuickReflection()">💾 Guardar en Mi Diario</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEMAS -->
+    <section id="panel-temas" class="panel">
+      <div class="card">
+        <h2 class="card-title">🧭 ¿Qué necesitas hoy en la Palabra?</h2>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:14px;">
+          Elige un tema espiritual para ver devocionales con versículo RVR1960, contexto y oración.
+        </p>
+        <div class="themes-grid" id="themesGrid"></div>
+        <div id="themeResults"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRINCIPIOS DOCTRINALES -->
+    <section id="panel-principios" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h2 class="card-title" style="margin:0;">⚖️ Principios Doctrinales</h2>
+          <span class="badge" id="principiosStatusBadge" style="background:#dbeafe; color:#1d4ed8;">⏳ Cargando...</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+          Los siete principios bíblicos que creemos los bautistas, con sus implicaciones prácticas.
+          <a href="https://cnbm.mx/conocenos/principios-doctrinales/" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:800;">Fuente: CNBM ↗</a>
+        </p>
+        <div class="chips blue" id="principiosChips"></div>
+        <div id="principiosIntro"></div>
+        <div id="principiosBody"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ARTÍCULOS DE FE -->
+    <section id="panel-articulos" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h2 class="card-title" style="margin:0;">📜 Artículos de fe</h2>
+          <span class="badge" id="artStatusBadge" style="background:#fef3c7; color:#92400e;">⏳ Cargando...</span>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+          Los 20 artículos de fe de la Convención Nacional Bautista de México. Cada ficha trae una explicación sencilla y las ideas principales (con palabras sencillas), y un apartado desplegable con el <strong>artículo original</strong> y sus textos bíblicos, disponible sin conexión.
+          <a href="https://cnbm.mx/conocenos/doctrinas-biblicas/" target="_blank" rel="noopener" style="color:var(--primary-dark); font-weight:800;">Ver fuente original (CNBM) ↗</a>
+        </p>
+        <input type="text" id="artSearch" placeholder="Buscar un artículo (ej. bautismo, gracia, iglesia)..." oninput="renderArticulos()" style="margin-bottom:12px;" />
+        <div id="articulosList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BIBLIA COMPLETA RVR1960 -->
+    <section id="panel-biblia" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">📖 Santa Biblia Reina-Valera 1960</h2>
+          <span class="badge" id="dbStatusBadge" style="background:#e0e7ff; color:#3730a3;">⏳ Cargando Biblia local...</span>
+        </div>
+
+        <div class="bible-controls">
+          <select id="testamentFilter" onchange="populateBooks()">
+            <option value="ALL">Todos (66 libros)</option>
+            <option value="AT">Antiguo Test. (39)</option>
+            <option value="NT">Nuevo Test. (27)</option>
+          </select>
+          <select id="bookSelect" onchange="onBookChange()"></select>
+          <select id="chapterSelect" onchange="renderChapter()"></select>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-indigo btn-sm" style="flex:1;" onclick="stepChapter(-1)">⬅️</button>
+            <button class="btn btn-indigo btn-sm" style="flex:1;" onclick="stepChapter(1)">➡️</button>
+          </div>
+        </div>
+
+        <!-- Offline Bible Search -->
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="bibleSearchInput" placeholder="Buscar palabra en toda la Biblia (ej. pastor, gracia, paz)..." onkeydown="if(event.key==='Enter') searchBible()" />
+          <button class="btn btn-primary btn-sm" onclick="searchBible()">🔍 Buscar</button>
+        </div>
+        <div id="searchResultsBox" style="display:none; margin-bottom:14px;"></div>
+
+        <!-- Book Context Box -->
+        <div class="section-block" id="bookContextBox" style="margin-bottom:14px; background:#eff6ff; border-color:#bfdbfe;">
+          <h4 style="color:#1d4ed8;">📌 Contexto de <span id="ctxBookName">Génesis</span></h4>
+          <p id="ctxBookDesc" style="font-size:0.9rem;"></p>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 id="chapterHeading" style="font-size:1.25rem; font-weight:900; color:#1e3a8a;">Génesis 1</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-green btn-sm" id="btnChapterRead" onclick="toggleChapterRead()">✅ Marcar leído</button>
+            <button class="btn btn-amber btn-sm" onclick="prayFromCurrentChapter()">🙏 Orar este pasaje</button>
+          </div>
+        </div>
+
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+          💡 Toca cualquier versículo para guardarlo en Mi Diario (Versículos guardados).
+        </p>
+
+        <div id="bibleReaderContent" class="bible-text">Cargando texto sagrado...</div>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <button class="btn btn-soft" onclick="stepChapter(-1)">⬅️ Capítulo anterior</button>
+          <button class="btn btn-indigo" onclick="stepChapter(1)">Capítulo siguiente ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HIMNARIO BAUTISTA -->
+    <section id="panel-himnario" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">🎵 Himnario Bautista</h2>
+          <span class="badge" id="himnoStatusBadge" style="background:#f3e8ff; color:#6b21a8;">⏳ Cargando himnario...</span>
+        </div>
+
+        <!-- Índice -->
+        <div id="hymnBrowse">
+          <div class="hymn-controls">
+            <select id="hymnFilter" onchange="setHymnFilter(this.value)">
+              <option value="todos">Todos (530 cantos)</option>
+              <option value="fav">⭐ Mis himnos favoritos</option>
+            </select>
+            <div class="search-row">
+              <input type="text" id="hymnSearch" inputmode="search" placeholder="Buscar por número o título (ej. 20, Cuán grande)..." oninput="onHymnSearch()" />
+              <button class="btn btn-soft btn-sm" onclick="clearHymnSearch()" aria-label="Limpiar búsqueda">✕</button>
+            </div>
+          </div>
+          <div class="hymn-count" id="hymnCount"></div>
+          <div class="hymn-list" id="hymnList"></div>
+        </div>
+
+        <!-- Lector -->
+        <div id="hymnReader" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button class="btn btn-soft btn-sm" onclick="showHymnBrowse()">☰ Índice</button>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" style="background:#9333ea; color:#fff;" onclick="stepHymn(-1)" aria-label="Himno anterior">⬅️</button>
+              <button class="btn btn-sm" style="background:#9333ea; color:#fff;" onclick="stepHymn(1)" aria-label="Himno siguiente">➡️</button>
+            </div>
+          </div>
+          <div class="section-block" style="background:#faf5ff; border-color:#e9d5ff; margin-top:0; margin-bottom:14px;">
+            <div class="hymn-head" id="hymnHeading">Himno</div>
+            <div class="btn-row">
+              <button class="btn btn-amber btn-sm" id="btnHymnFav" onclick="toggleHymnFav()">⭐ Favorito</button>
+              <button class="btn btn-soft btn-sm" onclick="copyHymn()">📋 Copiar letra</button>
+              <a class="btn btn-soft btn-sm" id="hymnPdfLink" href="./00_Himnario_Bautista.pdf" target="_blank" rel="noopener" style="text-decoration:none;">📄 Ver en PDF original</a>
+            </div>
+          </div>
+          <div id="hymnLyrics" class="hymn-text"></div>
+          <div class="btn-row" style="justify-content:space-between;">
+            <button class="btn btn-soft" onclick="stepHymn(-1)">⬅️ Anterior</button>
+            <button class="btn" style="background:#9333ea; color:#fff;" onclick="stepHymn(1)">Siguiente ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: UNFBMM -->
+    <section id="panel-unfbmm" class="panel">
+      <div class="unf-card">
+        <div class="unf-hero">
+          <img class="unf-logo" src="./unfbmm_logo.png" alt="Logo de la Unión Nacional Femenil Bautista Misionera de México" />
+          <div>
+            <div class="unf-title">Unión Nacional Femenil Bautista Misionera de México</div>
+            <div class="unf-motto">“Somos colaboradores de Dios”<br>1 Cor. 3:9a</div>
+          </div>
+        </div>
+        <div class="unf-bar">
+          <button class="unf-btn" id="unfSyncBtn" onclick="syncUnfbmm(true)">🔄 Sincronizar ahora</button>
+          <span class="unf-status" id="unfStatus">⏳ Cargando...</span>
+        </div>
+
+        <div id="unfList"></div>
+
+        <div id="unfReader" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="unf-btn light" onclick="showUnfList()">☰ Contenido</button>
+            <a class="unf-btn light" id="unfSrcLink" href="https://unfbmm.org/" target="_blank" rel="noopener" style="text-decoration:none;">Abrir en unfbmm.org ↗</a>
+          </div>
+          <h2 class="card-title" id="unfReaderTitle" style="color:var(--lila-d);"></h2>
+          <div class="unf-body" id="unfReaderBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MI DIARIO -->
+    <section id="panel-diario" class="panel">
+      <div class="card">
+        <h2 class="card-title">🙏 Mi Diario Espiritual Privado</h2>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+          Todo lo que escribas aquí se guarda exclusivamente en este dispositivo.
+        </p>
+
+        <div class="subtabs">
+          <button class="subtab active" data-sub="versiculos" onclick="switchDiaryTab('versiculos')">📌 Versículos guardados</button>
+          <button class="subtab" data-sub="peticiones" onclick="switchDiaryTab('peticiones')">🕊️ Peticiones de Oración</button>
+          <button class="subtab" data-sub="notas" onclick="switchDiaryTab('notas')">✍️ Mis Reflexiones</button>
+          <button class="subtab" data-sub="favoritos" onclick="switchDiaryTab('favoritos')">⭐ Favoritos</button>
+        </div>
+
+        <!-- Subtab: Versículos guardados -->
+        <div id="diary-versiculos">
+          <div class="section-block" style="margin-bottom:14px; background:#f0fdfa; border-color:#99f6e4; margin-top:0;">
+            <h4>📌 <span id="savedCount">0</span> versículo(s) guardado(s)</h4>
+            <p style="font-size:0.88rem; color:var(--text-muted);">Aquí aparecen los versículos que guardas desde el Devocional o tocando un versículo en la Biblia.</p>
+          </div>
+          <div id="savedVersesList"></div>
+        </div>
+
+        <!-- Subtab: Peticiones -->
+        <div id="diary-peticiones" style="display:none;">
+          <div class="section-block" style="margin-bottom:16px; background:#fffbeb; border-color:#fde68a;">
+            <h4 style="color:#b45309;">➕ Nueva petición de oración</h4>
+            <div style="display:grid; gap:8px; margin-top:8px;">
+              <input type="text" id="prayerTitle" placeholder="¿Por qué o por quién quieres orar? (ej. Salud de la familia)" />
+              <select id="prayerCategory">
+                <option value="Familia">🏡 Familia</option>
+                <option value="Salud">❤️ Salud</option>
+                <option value="Iglesia">⛪ Iglesia y Ministerio</option>
+                <option value="Trabajo y Provisión">💼 Trabajo y Provisión</option>
+                <option value="Gratitud">🙌 Gratitud</option>
+                <option value="Personal">🕊️ Crecimiento Personal</option>
+              </select>
+              <textarea id="prayerDetail" rows="2" placeholder="Detalles o versículo en el que apoyas esta oración (opcional)..."></textarea>
+              <button class="btn btn-amber" onclick="addPrayer()">Guardar petición</button>
+            </div>
+          </div>
+          <div id="prayerList"></div>
+        </div>
+
+        <!-- Subtab: Notas -->
+        <div id="diary-notas" style="display:none;">
+          <div class="section-block" style="margin-bottom:16px;">
+            <h4>✍️ Nueva reflexión bíblica</h4>
+            <div style="display:grid; gap:8px; margin-top:8px;">
+              <input type="text" id="noteRefInput" placeholder="Pasaje bíblico (ej. Salmos 23:1)" />
+              <textarea id="noteTextInput" rows="3" placeholder="¿Qué aprendiste o cómo aplicarás este pasaje?"></textarea>
+              <button class="btn btn-primary" onclick="addNote()">Guardar reflexión</button>
+            </div>
+          </div>
+          <div id="notesList"></div>
+        </div>
+
+        <!-- Subtab: Favoritos -->
+        <div id="diary-favoritos" style="display:none;">
+          <div id="favHymnsBox"></div>
+          <div id="favoritesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: RESPALDO -->
+    <section id="panel-respaldo" class="panel">
+      <div class="card">
+        <h2 class="card-title">💾 Respaldo Local de Datos</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+          Tu nombre, racha, peticiones, reflexiones, versículos guardados y favoritos (versículos e himnos) se guardan solo en este dispositivo, sin servidores externos. Si cambias de celular o tablet, exporta tu archivo de respaldo y cárgalo en el nuevo equipo.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="exportBackup()">⬇️ Exportar respaldo (.json)</button>
+          <button class="btn btn-mint" onclick="document.getElementById('importFile').click()">⬆️ Importar respaldo (.json)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
+        <button class="btn btn-danger btn-sm" onclick="clearAllUserData()">🗑️ Borrar mi progreso de este dispositivo</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./devocionales.js"></script>
+  <script src="./articulos.js"></script>
+  <script src="./datos_offline.js"></script>
+  <script>
+    // ========= STATE & STORAGE =========
+    const STORAGE_KEY = 'legado_bautista_state_v1';
+    const DB_NAME = 'LegadoBautistaDB';
+    const DB_STORE = 'bible_store';
+
+    let state = {
+      profileName: '',
+      fontScale: 1,
+      streak: 0,
+      lastReadDate: '',
+      readDevIds: [],
+      readChapters: [],
+      prayers: [],
+      notes: [],
+      favorites: [],
+      savedVerses: [],
+      favHymns: [],
+      lastHymn: 1,
+      lastBookIdx: 42, // Juan
+      lastChapter: 1
+    };
+
+    let bibleBooks = null;
+    let currentDev = null;
+    let currentDevIdx = 0;
+    let selectedThemeId = 'fe';
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+      } catch (e) { console.warn(e); }
+      applyFontScale();
+      updateProfileUI();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn(e); }
+      updateStatsUI();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const normS = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+
+    function changeFont(delta) {
+      state.fontScale = Math.min(1.38, Math.max(0.82, +(state.fontScale + delta).toFixed(2)));
+      applyFontScale();
+      saveState();
+    }
+
+    function applyFontScale() {
+      document.documentElement.style.setProperty('--font-scale', state.fontScale);
+    }
+
+    // ========= NAVIGATION =========
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const activeBtn = document.querySelector('.tab-btn.active');
+      if (activeBtn && activeBtn.scrollIntoView) activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      if (tabId === 'diario') renderDiary();
+      if (tabId === 'perfil') updateStatsUI();
+      if (tabId === 'himnario') renderHymnList();
+      if (tabId === 'historia') renderHistoria();
+      if (tabId === 'principios') renderPrincipios();
+      if (tabId === 'articulos') renderArticulos();
+      if (tabId === 'unfbmm') { renderUnfList(); maybeAutoSyncUnf(); }
+    }
+
+    function syncHeaderH() {
+      const h = document.querySelector('.app-header');
+      if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+    }
+
+    // ========= DEVOCIONALES =========
+    function getDayOfYear() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      return Math.floor((now - start) / 86400000);
+    }
+
+    function loadTodayDevotional() {
+      currentDevIdx = getDayOfYear() % DEVOCIONALES.length;
+      renderDevotional(DEVOCIONALES[currentDevIdx], true);
+    }
+
+    function stepDevotional(dir) {
+      currentDevIdx = (currentDevIdx + dir + DEVOCIONALES.length) % DEVOCIONALES.length;
+      renderDevotional(DEVOCIONALES[currentDevIdx], false);
+    }
+
+    function renderDevotional(dev, isToday = false) {
+      currentDev = dev;
+      const tema = TEMAS.find(t => t.id === dev.tema) || TEMAS[0];
+      const badge = document.getElementById('devThemeBadge');
+      badge.textContent = `${tema.emoji} ${tema.nombre}`;
+      badge.style.background = tema.bg;
+      badge.style.color = tema.color;
+
+      document.getElementById('devDateLabel').textContent = isToday
+        ? new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
+        : (dev.isInfinite ? 'Lectura RVR1960' : 'Devocional #' + (DEVOCIONALES.indexOf(dev) + 1));
+
+      document.getElementById('devTitle').textContent = dev.titulo;
+      document.getElementById('devVerse').textContent = `“${dev.versiculo}”`;
+      document.getElementById('devRef').textContent = `— ${dev.ref} (Reina-Valera 1960)`;
+      document.getElementById('devContext').textContent = dev.contexto;
+      document.getElementById('devPrayer').textContent = dev.oracion;
+
+      const isRead = state.readDevIds.includes(dev.id);
+      const btn = document.getElementById('btnMarkRead');
+      btn.textContent = isRead ? '✅ Leído' : '✅ Marcar leído hoy';
+      updateSaveDevBtn();
+    }
+
+    function markDevotionalRead() {
+      if (!currentDev) return;
+      const today = todayISO();
+      if (!state.readDevIds.includes(currentDev.id)) {
+        state.readDevIds.push(currentDev.id);
+      }
+      if (state.lastReadDate !== today) {
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        const yestISO = yest.getFullYear() + '-' + String(yest.getMonth()+1).padStart(2,'0') + '-' + String(yest.getDate()).padStart(2,'0');
+        state.streak = (state.lastReadDate === yestISO) ? state.streak + 1 : 1;
+        state.lastReadDate = today;
+      }
+      saveState();
+      document.getElementById('btnMarkRead').textContent = '✅ Leído';
+      showToast('¡Gloria a Dios! Lectura registrada en tu progreso.');
+    }
+
+    function generateInfiniteBibleDevotional() {
+      if (!bibleBooks) {
+        showToast('Espera un segundo mientras termina de cargar la Biblia...');
+        return;
+      }
+      // Pick a random book & non-empty chapter
+      let bookIdx, capIdx, text = '';
+      for (let tries = 0; tries < 25; tries++) {
+        bookIdx = Math.floor(Math.random() * bibleBooks.length);
+        const chs = bibleBooks[bookIdx].c;
+        capIdx = Math.floor(Math.random() * chs.length);
+        if (chs[capIdx] && chs[capIdx].length > 80) {
+          text = chs[capIdx];
+          break;
+        }
+      }
+      const book = bibleBooks[bookIdx];
+      // Extract 2 clean sentences from the chapter
+      const cleanPlain = text.replace(/⟨[^⟩]+⟩/g, '').replace(/\s+/g, ' ').trim();
+      const sentences = cleanPlain.match(/[^.!?]+[.!?]+/g) || [cleanPlain.slice(0, 260)];
+      const startS = Math.floor(Math.random() * Math.max(1, sentences.length - 2));
+      const excerpt = sentences.slice(startS, startS + 2).join(' ').trim();
+      const ctx = CONTEXTO_LIBROS[book.n] || 'Palabra inspirada de Dios para nuestra edificación diaria.';
+
+      const generated = {
+        id: `inf-${bookIdx}-${capIdx+1}-${startS}`,
+        tema: 'legado',
+        isInfinite: true,
+        titulo: `Palabra Viva en ${book.n} ${capIdx + 1}`,
+        ref: `${book.n} ${capIdx + 1}`,
+        libroIdx: bookIdx,
+        cap: capIdx + 1,
+        versiculo: excerpt,
+        contexto: `${ctx} Al meditar en ${book.n} capítulo ${capIdx + 1}, pregúntate: ¿Qué me enseña este pasaje sobre el carácter de Dios y qué paso práctico de obediencia o gratitud puedo dar hoy?`,
+        oracion: `Padre celestial, gracias por hablarnos a través de ${book.n} capítulo ${capIdx + 1}. Ayúdame a guardar tu Palabra en mi corazón, a vivir conforme a tu verdad y a compartir tu amor con mi familia hoy. En el nombre de Jesús, amén.`
+      };
+      renderDevotional(generated, false);
+      showToast(`✨ Nueva lectura generada: ${book.n} ${capIdx + 1}`);
+    }
+
+    function openDevotionalInBible() {
+      if (!currentDev) return;
+      state.lastBookIdx = currentDev.libroIdx;
+      state.lastChapter = currentDev.cap;
+      saveState();
+      switchTab('biblia');
+      if (bibleBooks) {
+        document.getElementById('testamentFilter').value = 'ALL';
+        populateBooks();
+        document.getElementById('bookSelect').value = String(currentDev.libroIdx);
+        populateChapters(currentDev.libroIdx, currentDev.cap);
+        renderChapter();
+      }
+    }
+
+    function saveCurrentDevFav() {
+      if (!currentDev) return;
+      addFavorite(currentDev.ref, currentDev.versiculo, currentDev.titulo);
+    }
+
+    async function copyText(text, okMsg) {
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; }
+      } catch (e) { ok = false; }
+      if (!ok) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) { ok = false; }
+      }
+      showToast(ok ? okMsg : 'No se pudo copiar en este dispositivo');
+    }
+
+    function copyCurrentDev() {
+      if (!currentDev) return;
+      const txt = `📖 ${currentDev.titulo}\n\n“${currentDev.versiculo}”\n— ${currentDev.ref} (RVR1960)\n\n🙏 Oración: ${currentDev.oracion}\n\n— Legado Bautista`;
+      copyText(txt, 'Devocional copiado para compartir');
+    }
+
+    function saveQuickReflection() {
+      const inp = document.getElementById('quickNoteInput');
+      const val = inp.value.trim();
+      if (!val) { showToast('Escribe primero tu reflexión'); return; }
+      state.notes.unshift({
+        id: Date.now(),
+        ref: currentDev ? currentDev.ref : 'Devocional',
+        text: val,
+        date: new Date().toLocaleDateString('es-MX')
+      });
+      inp.value = '';
+      saveState();
+      showToast('✍️ Reflexión guardada en Mi Diario');
+    }
+
+    // ========= TEMAS =========
+    function renderThemes() {
+      const grid = document.getElementById('themesGrid');
+      grid.innerHTML = TEMAS.map(t => `
+        <button class="theme-card ${t.id === selectedThemeId ? 'selected' : ''}"
+          style="background:${t.bg};" onclick="selectTheme('${t.id}')">
+          <div class="tc-emoji">${t.emoji}</div>
+          <div class="tc-name">${t.nombre}</div>
+          <div class="tc-desc">${t.desc}</div>
+        </button>
+      `).join('');
+      renderThemeList();
+    }
+
+    let ARTORIG = null;
+    function origHTML(n) {
+      const o = ARTORIG && ARTORIG[n];
+      if (!o) return '<p style="color:var(--text-muted);">Cargando artículo original…</p>';
+      let s = '';
+      if (o.i) s += `<p class="orig-p">${esc(o.i)}</p>`;
+      if (o.pts) s += '<ol class="orig-list">' + o.pts.map(p => `<li>${esc(p[0])}${p[1] ? `<div class="orig-ref">📖 ${esc(p[1])}</div>` : ''}</li>`).join('') + '</ol>';
+      if (o.secs) s += o.secs.map(x => `<div class="orig-sec"><h5>${esc(x.h)}</h5><p class="orig-p">${esc(x.t)}</p><div class="orig-ref">📖 ${esc(x.r)}</div></div>`).join('');
+      if (o.r) s += `<div class="orig-ref">📖 ${esc(o.r)}</div>`;
+      return s;
+    }
+
+    async function initArticulos() {
+      const badge = document.getElementById('artStatusBadge');
+      const good = t => { badge.textContent = t; badge.style.background = '#dcfce7'; badge.style.color = '#15803d'; };
+      try {
+        const cached = await idbGet('articulos_orig_v1');
+        if (cached && cached['20']) { ARTORIG = cached; good('✅ Offline listo (IndexedDB)'); }
+        else {
+          ARTORIG = await loadData('articulos_original.json', '__ARTORIG');
+          const ok = await idbPut('articulos_orig_v1', ARTORIG);
+          good(ok ? '✅ Guardados offline (20 artículos)' : '✅ Artículos listos (esta sesión)');
+        }
+      } catch (err) {
+        console.error(err);
+        badge.textContent = '⚠️ Error cargando originales';
+      }
+      renderArticulos();
+    }
+
+    function renderArticulos() {
+      const box = document.getElementById('articulosList');
+      if (!box || typeof ARTICULOS === 'undefined') return;
+      const q = normS(document.getElementById('artSearch').value.trim());
+      const list = ARTICULOS.filter(a => !q || normS(a.t + ' ' + a.i.join(' ') + ' ' + a.r).includes(q));
+      if (!list.length) { box.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">No se encontraron artículos con esa búsqueda.</p>'; return; }
+      const openId = q && list.length <= 3 ? ' open' : '';
+      box.innerHTML = list.map(a => `
+        <details class="art-card"${openId}>
+          <summary><span class="art-num">${a.n}</span><span>${a.e} ${esc(a.t)}</span></summary>
+          <div class="art-body">
+            <div class="art-simple"><strong>💡 Para entenderlo mejor:</strong> ${esc(a.s)}</div>
+            <div class="art-h">Ideas principales</div>
+            <ul>${a.i.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+            <div class="art-refs"><strong>Textos bíblicos clave:</strong> ${esc(a.r)}</div>
+            <details class="art-orig">
+              <summary>📜 Artículo ${a.n} original</summary>
+              <div class="orig-body">${origHTML(a.n)}</div>
+            </details>
+            <div class="btn-row">
+              <button class="btn btn-indigo btn-sm" onclick="openBibleAt('${a.k[0]}', ${a.k[1]})">📖 Leer ${esc(a.k[0])} ${a.k[1]}</button>
+              <a class="btn btn-soft btn-sm" href="${ARTICULOS_FUENTE}" target="_blank" rel="noopener" style="text-decoration:none;">🔗 Fuente (CNBM) ↗</a>
+            </div>
+          </div>
+        </details>
+      `).join('');
+    }
+
+    function goToBible(bookIdx, cap) {
+      state.lastBookIdx = bookIdx;
+      state.lastChapter = cap;
+      saveState();
+      switchTab('biblia');
+      if (bibleBooks) {
+        document.getElementById('testamentFilter').value = 'ALL';
+        populateBooks();
+        document.getElementById('bookSelect').value = String(bookIdx);
+        populateChapters(bookIdx, cap);
+        renderChapter();
+      }
+    }
+
+    function openBibleAt(bookName, cap) {
+      if (!bibleBooks) { showToast('La Biblia aún se está cargando, intenta en un segundo'); return; }
+      const idx = bibleBooks.findIndex(b => normS(b.n) === normS(bookName));
+      if (idx >= 0) goToBible(idx, cap);
+    }
+
+    function selectTheme(id) {
+      selectedThemeId = id;
+      renderThemes();
+    }
+
+    function renderThemeList() {
+      const list = DEVOCIONALES.filter(d => d.tema === selectedThemeId);
+      const t = TEMAS.find(x => x.id === selectedThemeId);
+      const box = document.getElementById('themeResults');
+      box.innerHTML = `
+        <h3 style="font-weight:800; margin-bottom:10px; color:${t.color};">${t.emoji} Devocionales sobre ${t.nombre}</h3>
+        ${list.map(d => `
+          <div class="entry-item" style="border-left-color:${t.color}; background:#fff;">
+            <div class="entry-meta">
+              <span>${d.ref}</span>
+              <span>${state.readDevIds.includes(d.id) ? '✅ Leído' : 'Nuevo'}</span>
+            </div>
+            <div style="font-weight:800; font-size:1.02rem; margin-bottom:4px;">${d.titulo}</div>
+            <div style="font-size:0.9rem; color:#334155; font-style:italic; margin-bottom:8px;">“${d.versiculo}”</div>
+            <button class="btn btn-primary btn-sm" onclick="openDevById('${d.id}')">Leer devocional completo</button>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function openDevById(id) {
+      const idx = DEVOCIONALES.findIndex(d => d.id === id);
+      if (idx >= 0) {
+        currentDevIdx = idx;
+        renderDevotional(DEVOCIONALES[idx], false);
+        switchTab('devocional');
+      }
+    }
+
+    // ========= BIBLIA + INDEXEDDB =========
+    function openBibleDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // --- IndexedDB helpers (con respaldo en memoria si el navegador no permite IndexedDB) ---
+    function idbReq(mode, fn) {
+      return openBibleDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, mode);
+        const r = fn(tx.objectStore(DB_STORE));
+        tx.oncomplete = () => resolve(r && r.result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      }));
+    }
+    async function idbGet(key) { try { return await idbReq('readonly', s => s.get(key)); } catch (e) { return null; } }
+    async function idbPut(key, val) { try { await idbReq('readwrite', s => s.put(val, key)); return true; } catch (e) { return false; } }
+    async function loadData(file, inlineVar) {
+      if (window[inlineVar]) return window[inlineVar];
+      const resp = await fetch('./' + file);
+      if (!resp.ok) throw new Error('No se pudo cargar ' + file);
+      return resp.json();
+    }
+
+    async function initBible() {
+      const badge = document.getElementById('dbStatusBadge');
+      try {
+        const cached = await idbGet('rvr1960_v1');
+        if (cached && Array.isArray(cached) && cached.length === 66) {
+          bibleBooks = cached;
+          badge.textContent = '✅ Offline listo (IndexedDB)';
+          badge.style.background = '#dcfce7';
+          badge.style.color = '#15803d';
+        } else {
+          badge.textContent = '⬇️ Guardando Biblia offline...';
+          bibleBooks = await loadData('biblia_rvr1960.json', '__BIBLIA');
+          const ok = await idbPut('rvr1960_v1', bibleBooks);
+          badge.textContent = ok ? '✅ Guardada Offline (66 libros)' : '✅ Biblia lista (esta sesión)';
+          badge.style.background = '#dcfce7';
+          badge.style.color = '#15803d';
+        }
+        populateBooks();
+        document.getElementById('bookSelect').value = String(state.lastBookIdx);
+        populateChapters(state.lastBookIdx, state.lastChapter);
+        renderChapter();
+      } catch (err) {
+        console.error(err);
+        badge.textContent = '⚠️ Error cargando Biblia';
+        document.getElementById('bibleReaderContent').textContent =
+          'No se pudo cargar biblia_rvr1960.json. Asegúrate de abrir la app desde GitHub Pages, Netlify o un servidor local.';
+      }
+    }
+
+    function populateBooks() {
+      if (!bibleBooks) return;
+      const filter = document.getElementById('testamentFilter').value;
+      const sel = document.getElementById('bookSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = '';
+      bibleBooks.forEach((b, idx) => {
+        if (filter === 'ALL' || b.t === filter) {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `${b.n} (${b.c.length})`;
+          sel.appendChild(opt);
+        }
+      });
+      if ([...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else if (sel.options.length > 0) {
+        sel.selectedIndex = 0;
+        populateChapters(Number(sel.value), 1);
+        renderChapter();
+      }
+    }
+
+    function onBookChange() {
+      const idx = Number(document.getElementById('bookSelect').value);
+      populateChapters(idx, 1);
+      renderChapter();
+    }
+
+    function populateChapters(bookIdx, selectCap = 1) {
+      if (!bibleBooks) return;
+      const sel = document.getElementById('chapterSelect');
+      const count = bibleBooks[bookIdx].c.length;
+      sel.innerHTML = '';
+      for (let i = 1; i <= count; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `Capítulo ${i}`;
+        sel.appendChild(opt);
+      }
+      sel.value = String(Math.min(count, Math.max(1, selectCap)));
+    }
+
+    function renderChapter() {
+      if (!bibleBooks) return;
+      const bookIdx = Number(document.getElementById('bookSelect').value);
+      const cap = Number(document.getElementById('chapterSelect').value);
+      const book = bibleBooks[bookIdx];
+      state.lastBookIdx = bookIdx;
+      state.lastChapter = cap;
+      saveState();
+
+      document.getElementById('ctxBookName').textContent = book.n;
+      document.getElementById('ctxBookDesc').textContent = CONTEXTO_LIBROS[book.n] || '';
+      document.getElementById('chapterHeading').textContent = `${book.n} ${cap}`;
+
+      const chKey = `${bookIdx}-${cap}`;
+      document.getElementById('btnChapterRead').textContent = state.readChapters.includes(chKey) ? '✅ Capítulo leído' : '✅ Marcar leído';
+
+      let raw = book.c[cap - 1] || '';
+      if (!raw.trim()) {
+        document.getElementById('bibleReaderContent').innerHTML =
+          '<p style="color:var(--text-muted);">Este capítulo continúa integrado en el capítulo anterior o siguiente de esta edición.</p>';
+        return;
+      }
+
+      // Convert ⟨num⟩ markers into interactive clickable chunks with neat superscript badges
+      const parts = raw.split(/(⟨[^⟩]+⟩)/g);
+      let html = '';
+      let buffer = '';
+      let currentBadge = '';
+      const flushChunk = () => {
+        if (!buffer.trim()) return;
+        const safeText = buffer.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeAttr = encodeURIComponent(buffer.trim());
+        const refLabel = encodeURIComponent(`${book.n} ${cap}${currentBadge ? ':'+currentBadge : ''}`);
+        html += `<span class="v-chunk" onclick="onVerseClick('${refLabel}', '${safeAttr}')">${safeText}</span>`;
+        buffer = '';
+      };
+
+      for (const p of parts) {
+        if (p.startsWith('⟨') && p.endsWith('⟩')) {
+          flushChunk();
+          const num = p.slice(1, -1);
+          currentBadge = num;
+          html += `<span class="v-num">${num}</span>`;
+        } else {
+          buffer += p;
+        }
+      }
+      flushChunk();
+      document.getElementById('bibleReaderContent').innerHTML = html;
+    }
+
+    function onVerseClick(refEnc, txtEnc) {
+      const ref = decodeURIComponent(refEnc);
+      const txt = decodeURIComponent(txtEnc);
+      const bookIdx = Number(document.getElementById('bookSelect').value);
+      const cap = Number(document.getElementById('chapterSelect').value);
+      saveVerse({ ref, text: txt, title: '', source: 'biblia', libroIdx: bookIdx, cap });
+    }
+
+    function stepChapter(dir) {
+      if (!bibleBooks) return;
+      let bookIdx = Number(document.getElementById('bookSelect').value);
+      let cap = Number(document.getElementById('chapterSelect').value) + dir;
+      if (cap < 1) {
+        if (bookIdx > 0) {
+          bookIdx--;
+          cap = bibleBooks[bookIdx].c.length;
+        } else return;
+      } else if (cap > bibleBooks[bookIdx].c.length) {
+        if (bookIdx < bibleBooks.length - 1) {
+          bookIdx++;
+          cap = 1;
+        } else return;
+      }
+      document.getElementById('testamentFilter').value = 'ALL';
+      populateBooks();
+      document.getElementById('bookSelect').value = String(bookIdx);
+      populateChapters(bookIdx, cap);
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleChapterRead() {
+      const bookIdx = Number(document.getElementById('bookSelect').value);
+      const cap = Number(document.getElementById('chapterSelect').value);
+      const key = `${bookIdx}-${cap}`;
+      const i = state.readChapters.indexOf(key);
+      if (i >= 0) {
+        state.readChapters.splice(i, 1);
+        showToast('Capítulo desmarcado');
+      } else {
+        state.readChapters.push(key);
+        showToast('📖 Capítulo marcado como leído');
+      }
+      saveState();
+      renderChapter();
+    }
+
+    function prayFromCurrentChapter() {
+      if (!bibleBooks) return;
+      const bookIdx = Number(document.getElementById('bookSelect').value);
+      const cap = Number(document.getElementById('chapterSelect').value);
+      const ref = `${bibleBooks[bookIdx].n} ${cap}`;
+      switchTab('diario');
+      switchDiaryTab('notas');
+      document.getElementById('noteRefInput').value = ref;
+      document.getElementById('noteTextInput').focus();
+      showToast(`Escribe tu oración o reflexión sobre ${ref}`);
+    }
+
+    function searchBible() {
+      if (!bibleBooks) return;
+      const q = document.getElementById('bibleSearchInput').value.trim();
+      const box = document.getElementById('searchResultsBox');
+      if (q.length < 3) {
+        box.style.display = 'none';
+        showToast('Escribe al menos 3 letras para buscar');
+        return;
+      }
+      const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const nq = norm(q);
+      const hits = [];
+      for (let bi = 0; bi < bibleBooks.length && hits.length < 35; bi++) {
+        const b = bibleBooks[bi];
+        for (let ci = 0; ci < b.c.length && hits.length < 35; ci++) {
+          const clean = (b.c[ci] || '').replace(/⟨[^⟩]+⟩/g, ' ');
+          const idx = norm(clean).indexOf(nq);
+          if (idx >= 0) {
+            const start = Math.max(0, idx - 55);
+            const end = Math.min(clean.length, idx + q.length + 85);
+            const snippet = (start > 0 ? '…' : '') + clean.slice(start, end) + (end < clean.length ? '…' : '');
+            hits.push({ bi, ci: ci + 1, name: b.n, snippet });
+          }
+        }
+      }
+      box.style.display = 'block';
+      if (hits.length === 0) {
+        box.innerHTML = `<div class="search-result-item">No se encontraron coincidencias para <strong>${q}</strong>.</div>`;
+        return;
+      }
+      const rx = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>${hits.length} resultado(s) encontrado(s)</strong>
+          <button class="btn btn-soft btn-sm" onclick="document.getElementById('searchResultsBox').style.display='none'">Cerrar ✕</button>
+        </div>
+        ${hits.map(h => `
+          <div class="search-result-item" onclick="jumpToChapter(${h.bi}, ${h.ci})">
+            <div style="font-weight:800; color:#1d4ed8; font-size:0.9rem;">${h.name} ${h.ci}</div>
+            <div style="font-size:0.86rem; color:#334155;">${h.snippet.replace(rx, '<mark>$1</mark>')}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function jumpToChapter(bi, ci) {
+      document.getElementById('searchResultsBox').style.display = 'none';
+      document.getElementById('testamentFilter').value = 'ALL';
+      populateBooks();
+      document.getElementById('bookSelect').value = String(bi);
+      populateChapters(bi, ci);
+      renderChapter();
+    }
+
+    // ========= MI DIARIO =========
+    function switchDiaryTab(sub) {
+      document.querySelectorAll('.subtab[data-sub]').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+      ['versiculos', 'peticiones', 'notas', 'favoritos'].forEach(k => {
+        document.getElementById('diary-' + k).style.display = (k === sub) ? 'block' : 'none';
+      });
+      renderDiary();
+    }
+
+    function addPrayer() {
+      const title = document.getElementById('prayerTitle').value.trim();
+      const cat = document.getElementById('prayerCategory').value;
+      const detail = document.getElementById('prayerDetail').value.trim();
+      if (!title) { showToast('Escribe el motivo de oración'); return; }
+      state.prayers.unshift({
+        id: Date.now(),
+        title,
+        cat,
+        detail,
+        answered: false,
+        date: new Date().toLocaleDateString('es-MX'),
+        answeredDate: ''
+      });
+      document.getElementById('prayerTitle').value = '';
+      document.getElementById('prayerDetail').value = '';
+      saveState();
+      renderDiary();
+      showToast('🙏 Petición agregada a tu diario');
+    }
+
+    function togglePrayerAnswered(id) {
+      const p = state.prayers.find(x => x.id === id);
+      if (!p) return;
+      p.answered = !p.answered;
+      p.answeredDate = p.answered ? new Date().toLocaleDateString('es-MX') : '';
+      saveState();
+      renderDiary();
+      showToast(p.answered ? '🙌 ¡Gloria a Dios! Marcada como respondida' : 'Vuelta a lista de oración');
+    }
+
+    function deletePrayer(id) {
+      state.prayers = state.prayers.filter(x => x.id !== id);
+      saveState();
+      renderDiary();
+    }
+
+    function addNote() {
+      const ref = document.getElementById('noteRefInput').value.trim() || 'Reflexión personal';
+      const text = document.getElementById('noteTextInput').value.trim();
+      if (!text) { showToast('Escribe tu reflexión primero'); return; }
+      state.notes.unshift({
+        id: Date.now(),
+        ref,
+        text,
+        date: new Date().toLocaleDateString('es-MX')
+      });
+      document.getElementById('noteRefInput').value = '';
+      document.getElementById('noteTextInput').value = '';
+      saveState();
+      renderDiary();
+      showToast('✍️ Reflexión guardada');
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(x => x.id !== id);
+      saveState();
+      renderDiary();
+    }
+
+    function addFavorite(ref, text, title = '') {
+      if (state.favorites.some(f => f.ref === ref && f.text === text)) {
+        showToast('Ya estaba en tus Favoritos ⭐');
+        return;
+      }
+      state.favorites.unshift({
+        id: Date.now(),
+        ref,
+        title,
+        text,
+        date: new Date().toLocaleDateString('es-MX')
+      });
+      saveState();
+      showToast(`⭐ Guardado en Favoritos (${ref})`);
+    }
+
+    function deleteFav(id) {
+      state.favorites = state.favorites.filter(x => x.id !== id);
+      saveState();
+      renderDiary();
+    }
+
+    function renderDiary() {
+      renderSavedVerses();
+      renderFavHymnsInDiary();
+      const pBox = document.getElementById('prayerList');
+      if (state.prayers.length === 0) {
+        pBox.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">Aún no tienes peticiones registradas. Agrega tu primera oración arriba.</p>';
+      } else {
+        pBox.innerHTML = state.prayers.map(p => `
+          <div class="entry-item ${p.answered ? 'answered' : ''}">
+            <div class="entry-meta">
+              <span>${p.cat} • ${p.date}</span>
+              <span>${p.answered ? '🙌 Respondida ' + p.answeredDate : '🕊️ En oración'}</span>
+            </div>
+            <div style="font-weight:800; font-size:1rem;">${p.title}</div>
+            ${p.detail ? `<p style="font-size:0.9rem; color:#334155; margin-top:4px;">${p.detail}</p>` : ''}
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn ${p.answered ? 'btn-soft' : 'btn-green'} btn-sm" onclick="togglePrayerAnswered(${p.id})">
+                ${p.answered ? '↩️ Volver a orar' : '🙌 Marcar respondida'}
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deletePrayer(${p.id})">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const nBox = document.getElementById('notesList');
+      if (state.notes.length === 0) {
+        nBox.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">Aún no tienes reflexiones guardadas.</p>';
+      } else {
+        nBox.innerHTML = state.notes.map(n => `
+          <div class="entry-item" style="border-left-color:#0284c7;">
+            <div class="entry-meta"><span>📖 ${n.ref}</span><span>${n.date}</span></div>
+            <p style="font-size:0.95rem; white-space:pre-wrap;">${n.text}</p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-danger btn-sm" onclick="deleteNote(${n.id})">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const fBox = document.getElementById('favoritesList');
+      if (state.favorites.length === 0) {
+        fBox.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">Toca ⭐ en un devocional o toca cualquier versículo en la Biblia para guardarlo aquí.</p>';
+      } else {
+        fBox.innerHTML = state.favorites.map(f => `
+          <div class="entry-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="entry-meta"><span>⭐ ${f.ref}</span><span>${f.date}</span></div>
+            ${f.title ? `<div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">${f.title}</div>` : ''}
+            <p style="font-family:Georgia, serif; font-size:0.96rem;">“${f.text}”</p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-danger btn-sm" onclick="deleteFav(${f.id})">Quitar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ========= PERFIL Y RESPALDO =========
+    function saveProfileName() {
+      state.profileName = document.getElementById('profileNameInput').value.trim();
+      saveState();
+      updateProfileUI();
+      showToast(state.profileName ? `¡Bienvenido, ${state.profileName}! 🙌` : 'Nombre borrado');
+    }
+
+    function timeGreeting() {
+      const h = new Date().getHours();
+      return h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+    }
+
+    function updateProfileUI() {
+      const name = state.profileName || '';
+      const inp = document.getElementById('profileNameInput');
+      if (document.activeElement !== inp) inp.value = name;
+      document.getElementById('userGreeting').textContent = name
+        ? `Paz sea contigo, ${name}`
+        : 'Sola Scriptura • Biblia RVR1960';
+      document.getElementById('heroHello').textContent = name
+        ? `${timeGreeting()}, ${name}`
+        : '¡Bienvenido a Legado Bautista!';
+      document.getElementById('nameBoxTitle').textContent = name
+        ? '✏️ Tu nombre (puedes cambiarlo cuando quieras)'
+        : '👋 ¿Cómo te llamas? Así tu app será solo tuya';
+      updateStatsUI();
+    }
+
+    function updateStatsUI() {
+      document.getElementById('hdrStreak').textContent = state.streak;
+      document.getElementById('statStreak').textContent = state.streak;
+      document.getElementById('statDevs').textContent = state.readDevIds.length;
+      document.getElementById('statChapters').textContent = state.readChapters.length;
+      document.getElementById('statAnswered').textContent = state.prayers.filter(p => p.answered).length;
+      document.getElementById('statSaved').textContent = state.savedVerses.length;
+      document.getElementById('statHymns').textContent = state.favHymns.length;
+    }
+
+    function exportBackup() {
+      if (window.AndroidNative && AndroidNative.saveFile) {
+        const sl = (state.profileName || 'familia').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        AndroidNative.saveFile(`respaldo_legado_bautista_${sl}_${todayISO()}.json`, JSON.stringify(state, null, 2));
+        return;
+      }
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = (state.profileName || 'familia').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      a.download = `respaldo_legado_bautista_${slug}_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Respaldo descargado');
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || !Array.isArray(parsed.prayers)) {
+            throw new Error('Formato inválido');
+          }
+          state = { ...state, ...parsed };
+          ['prayers', 'notes', 'favorites', 'savedVerses', 'favHymns', 'readDevIds', 'readChapters'].forEach(k => {
+            if (!Array.isArray(state[k])) state[k] = [];
+          });
+          saveState();
+          updateProfileUI();
+          renderDiary();
+          renderHymnList();
+          updateSaveDevBtn();
+          showToast('✅ Respaldo restaurado correctamente');
+        } catch (e) {
+          showToast('❌ Archivo de respaldo no válido');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function clearAllUserData() {
+      if (!confirm('¿Seguro que deseas borrar tu nombre, peticiones, reflexiones, versículos guardados, favoritos y racha de este dispositivo?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // ========= VERSÍCULOS GUARDADOS =========
+    function isVerseSaved(ref, text) {
+      return state.savedVerses.some(v => v.ref === ref && v.text === text);
+    }
+
+    function saveVerse(v, toggle = false) {
+      const i = state.savedVerses.findIndex(x => x.ref === v.ref && x.text === v.text);
+      if (i >= 0) {
+        if (toggle) {
+          state.savedVerses.splice(i, 1);
+          saveState();
+          showToast('Versículo quitado de tus guardados');
+          return false;
+        }
+        showToast('Ya estaba en tus versículos guardados 📌');
+        return true;
+      }
+      state.savedVerses.unshift({
+        id: Date.now(),
+        ref: v.ref,
+        text: v.text,
+        title: v.title || '',
+        source: v.source || 'biblia',
+        libroIdx: (v.libroIdx === undefined ? null : v.libroIdx),
+        cap: (v.cap === undefined ? null : v.cap),
+        date: new Date().toLocaleDateString('es-MX')
+      });
+      saveState();
+      showToast(`📌 Versículo guardado (${v.ref})`);
+      return true;
+    }
+
+    function saveCurrentDevVerse() {
+      if (!currentDev) return;
+      saveVerse({ ref: currentDev.ref, text: currentDev.versiculo, title: currentDev.titulo, source: 'devocional', libroIdx: currentDev.libroIdx, cap: currentDev.cap }, true);
+      updateSaveDevBtn();
+    }
+
+    function updateSaveDevBtn() {
+      const b = document.getElementById('btnSaveVerse');
+      if (!b || !currentDev) return;
+      const saved = isVerseSaved(currentDev.ref, currentDev.versiculo);
+      b.textContent = saved ? '📌 Guardado ✓' : '📌 Guardar versículo';
+      b.classList.toggle('is-saved', saved);
+    }
+
+    function renderSavedVerses() {
+      const box = document.getElementById('savedVersesList');
+      if (!box) return;
+      document.getElementById('savedCount').textContent = state.savedVerses.length;
+      if (!state.savedVerses.length) {
+        box.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:18px;">Aún no has guardado versículos. Toca “📌 Guardar versículo” en el Devocional o toca cualquier versículo en la Biblia.</p>';
+        return;
+      }
+      box.innerHTML = state.savedVerses.map(v => `
+        <div class="entry-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+          <div class="entry-meta"><span>📌 ${esc(v.ref)}</span><span>${v.source === 'devocional' ? '🌅 Devocional' : '📖 Biblia'} • ${esc(v.date)}</span></div>
+          ${v.title ? `<div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">${esc(v.title)}</div>` : ''}
+          <p class="saved-text">“${esc(v.text)}”</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-indigo btn-sm" onclick="openSavedInBible(${v.id})">📖 Leer capítulo</button>
+            <button class="btn btn-primary btn-sm" onclick="reflectOnSaved(${v.id})">✍️ Reflexionar</button>
+            <button class="btn btn-soft btn-sm" onclick="copySaved(${v.id})">📋 Copiar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSaved(${v.id})">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function refToBook(ref) {
+      const m = /^(.*?)\s+(\d+)(?::.*)?$/.exec(ref || '');
+      if (!m || !bibleBooks) return null;
+      const idx = bibleBooks.findIndex(b => normS(b.n) === normS(m[1]));
+      return idx >= 0 ? { idx, cap: Number(m[2]) } : null;
+    }
+
+    function openSavedInBible(id) {
+      const v = state.savedVerses.find(x => x.id === id);
+      if (!v) return;
+      if (v.libroIdx != null && v.cap != null) { goToBible(v.libroIdx, v.cap); return; }
+      const r = refToBook(v.ref);
+      if (r) goToBible(r.idx, r.cap); else showToast('No pude ubicar este pasaje en la Biblia');
+    }
+
+    function reflectOnSaved(id) {
+      const v = state.savedVerses.find(x => x.id === id);
+      if (!v) return;
+      switchDiaryTab('notas');
+      document.getElementById('noteRefInput').value = v.ref;
+      document.getElementById('noteTextInput').focus();
+    }
+
+    function copySaved(id) {
+      const v = state.savedVerses.find(x => x.id === id);
+      if (!v) return;
+      const txt = `“${v.text}”\n— ${v.ref} (RVR1960)\n\n— Legado Bautista`;
+      copyText(txt, 'Versículo copiado');
+    }
+
+    function deleteSaved(id) {
+      state.savedVerses = state.savedVerses.filter(x => x.id !== id);
+      saveState();
+      renderDiary();
+      updateSaveDevBtn();
+    }
+
+    // ========= HIMNARIO =========
+    let himnos = null;
+    let hymnFilter = 'todos';
+    let currentHymn = null;
+    let hymnSearchTimer = null;
+
+    async function initHimnario() {
+      const badge = document.getElementById('himnoStatusBadge');
+      const good = txt => { badge.textContent = txt; badge.style.background = '#dcfce7'; badge.style.color = '#15803d'; };
+      try {
+        const cached = await idbGet('himnario_v1');
+        if (cached && Array.isArray(cached) && cached.length === 530) {
+          himnos = cached;
+          good('✅ Offline listo (IndexedDB)');
+        } else {
+          badge.textContent = '⬇️ Guardando himnario offline...';
+          himnos = await loadData('himnos.json', '__HIMNOS');
+          const ok = await idbPut('himnario_v1', himnos);
+          good(ok ? `✅ Guardado offline (${himnos.length} cantos)` : `✅ Himnario listo (${himnos.length} cantos)`);
+        }
+        renderHymnList();
+        updateStatsUI();
+      } catch (err) {
+        console.error(err);
+        badge.textContent = '⚠️ Error cargando himnario';
+        document.getElementById('hymnList').textContent = 'No se pudo cargar himnos.json. Abre la app desde GitHub Pages, Netlify o un servidor local.';
+      }
+    }
+
+    function hymnResults() {
+      const q = normS(document.getElementById('hymnSearch').value.trim());
+      let list = himnos;
+      if (hymnFilter === 'fav') list = list.filter(h => state.favHymns.includes(h.n));
+      if (!q) return { title: list, lyric: [] };
+      if (/^\d+$/.test(q)) {
+        const exact = list.filter(h => String(h.n) === q);
+        const starts = list.filter(h => String(h.n) !== q && String(h.n).startsWith(q));
+        return { title: exact.concat(starts), lyric: [] };
+      }
+      const title = list.filter(h => normS(h.t).includes(q));
+      let lyric = [];
+      if (q.length >= 4) {
+        lyric = list.filter(h => {
+          if (title.includes(h)) return false;
+          if (h._nl === undefined) h._nl = normS(h.l);
+          return h._nl.includes(q);
+        }).slice(0, 30);
+      }
+      return { title, lyric };
+    }
+
+    function hymnRow(h) {
+      const fav = state.favHymns.includes(h.n) ? '<span>⭐</span>' : '';
+      return `<button class="hymn-row" onclick="openHymn(${h.n})"><span class="hymn-num">${h.n}</span><span class="hymn-title">${esc(h.t)}</span>${fav}</button>`;
+    }
+
+    function renderHymnList() {
+      const box = document.getElementById('hymnList');
+      if (!box || !himnos) return;
+      const r = hymnResults();
+      const q = document.getElementById('hymnSearch').value.trim();
+      let html = r.title.map(hymnRow).join('');
+      if (r.lyric.length) html += '<div class="hymn-sep">También aparece en la letra</div>' + r.lyric.map(hymnRow).join('');
+      if (!r.title.length && !r.lyric.length) {
+        html = `<p style="color:var(--text-muted); text-align:center; padding:18px;">${hymnFilter === 'fav' && !q ? 'Aún no tienes himnos favoritos. Abre un himno y toca ⭐ Favorito.' : 'No se encontraron himnos con esa búsqueda.'}</p>`;
+      }
+      box.innerHTML = html;
+      document.getElementById('hymnCount').textContent = (r.title.length + r.lyric.length) + ' himno(s)' + (q ? ' encontrado(s)' : (hymnFilter === 'fav' ? ' favorito(s)' : ' en el índice numérico'));
+    }
+
+    function onHymnSearch() {
+      clearTimeout(hymnSearchTimer);
+      hymnSearchTimer = setTimeout(renderHymnList, 150);
+    }
+
+    function clearHymnSearch() {
+      document.getElementById('hymnSearch').value = '';
+      renderHymnList();
+    }
+
+    function setHymnFilter(v) {
+      hymnFilter = v;
+      renderHymnList();
+    }
+
+    function fmtLyrics(l) {
+      const raw = l.split(/\n{2,}/);
+      const blocks = [];
+      for (let i = 0; i < raw.length; i++) {
+        let b = raw[i].trim();
+        if (!b) continue;
+        let coro = false;
+        if (/^(CORO|ESTRIBILLO)\.?$/i.test(b) && raw[i + 1]) { coro = true; b = raw[++i].trim(); }
+        else if (/^(CORO|ESTRIBILLO)\b/i.test(b)) { coro = true; b = b.replace(/^(CORO|ESTRIBILLO)\.?\s*:?\s*/i, ''); }
+        blocks.push({ coro, b });
+      }
+      return blocks.map(x => {
+        const lines = x.b.split('\n').map(t => esc(t).replace(/^(\d{1,2})\.\s/, '<span class="st-num">$1.</span> '));
+        return `<div class="stanza${x.coro ? ' coro' : ''}">${lines.join('<br>')}</div>`;
+      }).join('');
+    }
+
+    function openHymn(n) {
+      if (!himnos) return;
+      const h = himnos.find(x => x.n === n);
+      if (!h) return;
+      currentHymn = h;
+      state.lastHymn = n;
+      saveState();
+      document.getElementById('hymnBrowse').style.display = 'none';
+      document.getElementById('hymnReader').style.display = 'block';
+      document.getElementById('hymnHeading').textContent = `${h.n}. ${h.t}`;
+      document.getElementById('hymnLyrics').innerHTML = fmtLyrics(h.l);
+      const pdf = document.getElementById('hymnPdfLink');
+      if (window.__PREVIEW) pdf.style.display = 'none'; else pdf.href = `./00_Himnario_Bautista.pdf#page=${h.p}`;
+      updateHymnFavBtn();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHymnBrowse() {
+      document.getElementById('hymnReader').style.display = 'none';
+      document.getElementById('hymnBrowse').style.display = 'block';
+      renderHymnList();
+    }
+
+    function stepHymn(dir) {
+      if (!himnos || !currentHymn) return;
+      const i = himnos.findIndex(x => x.n === currentHymn.n);
+      const j = (i + dir + himnos.length) % himnos.length;
+      openHymn(himnos[j].n);
+    }
+
+    function updateHymnFavBtn() {
+      const b = document.getElementById('btnHymnFav');
+      if (!b || !currentHymn) return;
+      const fav = state.favHymns.includes(currentHymn.n);
+      b.textContent = fav ? '⭐ En favoritos' : '☆ Favorito';
+      b.classList.toggle('is-saved', fav);
+    }
+
+    function toggleHymnFav() {
+      if (!currentHymn) return;
+      const i = state.favHymns.indexOf(currentHymn.n);
+      if (i >= 0) { state.favHymns.splice(i, 1); showToast('Himno quitado de favoritos'); }
+      else { state.favHymns.push(currentHymn.n); showToast(`⭐ Himno ${currentHymn.n} guardado en favoritos`); }
+      saveState();
+      updateHymnFavBtn();
+    }
+
+    function copyHymn() {
+      if (!currentHymn) return;
+      const txt = `🎵 ${currentHymn.n}. ${currentHymn.t}\n\n${currentHymn.l}\n\n— Himnario Bautista • Legado Bautista`;
+      copyText(txt, 'Letra copiada');
+    }
+
+    function renderFavHymnsInDiary() {
+      const box = document.getElementById('favHymnsBox');
+      if (!box) return;
+      if (!state.favHymns.length || !himnos) { box.innerHTML = ''; return; }
+      const chips = state.favHymns.slice().sort((a, b) => a - b).map(n => {
+        const h = himnos.find(x => x.n === n);
+        return h ? `<button class="fav-hymn-chip" onclick="switchTab('himnario'); openHymn(${n})">🎵 ${n}. ${esc(h.t)}</button>` : '';
+      }).join('');
+      box.innerHTML = `<div class="section-block" style="margin-top:0; margin-bottom:14px; background:#faf5ff; border-color:#e9d5ff;"><h4 style="color:#7e22ce;">🎵 Mis himnos favoritos</h4>${chips}</div>`;
+    }
+
+    // ========= CARGA OFFLINE GENÉRICA =========
+    async function loadOffline(idbKey, file, inlineVar, badgeId, okText, validate) {
+      const badge = document.getElementById(badgeId);
+      const good = t => { if (badge) { badge.textContent = t; badge.style.background = '#dcfce7'; badge.style.color = '#15803d'; } };
+      try {
+        const cached = await idbGet(idbKey);
+        if (cached && validate(cached)) { good('✅ Offline listo (IndexedDB)'); return cached; }
+        const data = await loadData(file, inlineVar);
+        const ok = await idbPut(idbKey, data);
+        good(ok ? '✅ Guardado offline ' + okText : '✅ Listo (esta sesión)');
+        return data;
+      } catch (err) {
+        console.error(err);
+        const det = String((err && err.message) || err || '').slice(0, 70);
+        if (badge) badge.textContent = '⚠️ Error: ' + det;
+        return null;
+      }
+    }
+
+    // ========= HISTORIA BAUTISTA =========
+    let HIST = null;
+    async function initHistoria() {
+      HIST = await loadOffline('historia_v1', 'historia.json', '__HISTORIA', 'historiaStatusBadge', '', d => d && d.sections && d.sections.length > 3);
+      renderHistoria();
+    }
+    function renderHistoria() {
+      const body = document.getElementById('historiaBody');
+      if (!body) return;
+      if (!HIST) { body.innerHTML = '<p style="color:var(--text-muted);">Cargando historia…</p>'; return; }
+      if (body.dataset.done) return;
+      const pdf = document.getElementById('histPdfLink');
+      if (window.__PREVIEW && pdf) pdf.style.display = 'none';
+      document.getElementById('historiaChips').innerHTML = HIST.sections.map((s, i) => `<button class="chip" onclick="goTo('hist-${i}')">${esc(s.h)}</button>`).join('');
+      body.innerHTML = HIST.sections.map((s, i) => {
+        const hd = `<div class="scroll-target ${s.lvl === 2 ? 'h-2' : 'h-1'}" id="hist-${i}">${esc(s.h)}</div>`;
+        return hd + s.blocks.map(b => {
+          if (b.t === 'li') return `<div class="hist-li">${esc(b.x)}</div>`;
+          if (b.t === 'credit') return `<div class="hist-credit">${esc(b.x)}</div>`;
+          return `<p class="orig-p">${esc(b.x)}</p>`;
+        }).join('');
+      }).join('');
+      body.dataset.done = '1';
+    }
+    function goTo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const d = el.closest('details'); if (d) d.open = true;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ========= PRINCIPIOS DOCTRINALES =========
+    let PRINC = null;
+    async function initPrincipios() {
+      PRINC = await loadOffline('principios_v1', 'principios.json', '__PRINCIPIOS', 'principiosStatusBadge', '', d => d && d.principios && d.principios.length === 7);
+      renderPrincipios();
+    }
+    function renderPrincipios() {
+      const body = document.getElementById('principiosBody');
+      if (!body) return;
+      if (!PRINC) { body.innerHTML = '<p style="color:var(--text-muted);">Cargando principios…</p>'; return; }
+      if (body.dataset.done) return;
+      document.getElementById('principiosChips').innerHTML = PRINC.principios.map((p, i) => `<button class="chip" onclick="goTo('pr-${i}')">${i + 1}. ${esc(p.cat.replace('Principio ', ''))}</button>`).join('');
+      document.getElementById('principiosIntro').innerHTML = '<div class="pr-intro"><h3>Principios Bíblicos</h3>' + PRINC.intro.map(t => {
+        let x = esc(t).replace('Debemos entender por Principio Bíblico:', '<strong>Debemos entender por Principio Bíblico:</strong>').replace('PRINCIPIOS BIBLICOS QUE CREEMOS LOS BAUTISTAS', '<strong>PRINCIPIOS BIBLICOS QUE CREEMOS LOS BAUTISTAS</strong>');
+        return `<p class="orig-p">${x}</p>`;
+      }).join('') + '</div>';
+      body.innerHTML = PRINC.principios.map((p, i) => {
+        let inner = '', list = [];
+        const flush = () => { if (list.length) { inner += '<ul class="pr-ul">' + list.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'; list = []; } };
+        p.blocks.forEach(b => {
+          if (b.t === 'li') { list.push(b.x); return; }
+          flush();
+          if (b.t === 'h') inner += `<div class="pr-h">${esc(b.x)}</div>`;
+          else if (b.t === 'q') inner += `<div class="pr-q">${esc(b.x)}</div>`;
+          else inner += `<p class="orig-p">${esc(b.x)}</p>`;
+        });
+        flush();
+        return `<details class="pr-card scroll-target" id="pr-${i}">
+          <summary><span class="pr-num">${i + 1}</span><span><span class="pr-cat">${esc(p.cat)}</span><br><span class="pr-title">${esc(p.title)}</span></span></summary>
+          <div class="pr-body">${inner}</div>
+        </details>`;
+      }).join('');
+      body.dataset.done = '1';
+    }
+
+    // ========= UNFBMM (sincronización con unfbmm.org) =========
+    let UNF = null, unfSyncing = false, unfAuto = false;
+    const UNF_IMG_CACHE = 'legado-bautista-img-v1';
+    const fixUnf = s => (s || '').replace(/http:\/\/unfbmm\.org/g, 'https://unfbmm.org');
+
+    function cleanHTML(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script,style,iframe,object,embed,form,link,meta,noscript,input,button,select,textarea,svg').forEach(e => e.remove());
+      doc.body.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(a => {
+          const n = a.name.toLowerCase();
+          if (n.startsWith('on') || ['style', 'srcset', 'sizes', 'class', 'id', 'width', 'height'].includes(n)) el.removeAttribute(a.name);
+        });
+        if (el.tagName === 'A') {
+          const hr = el.getAttribute('href') || '';
+          if (/^\s*javascript:/i.test(hr)) el.removeAttribute('href');
+          else if (hr.startsWith('#')) el.replaceWith(...el.childNodes);
+          else { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
+        }
+        if (el.tagName === 'IMG') {
+          el.setAttribute('loading', 'lazy');
+          const s = el.getAttribute('src') || '';
+          if (s.startsWith('//')) el.setAttribute('src', 'https:' + s);
+        }
+      });
+      return fixUnf(doc.body.innerHTML);
+    }
+
+    async function cacheUnfImages(html) {
+      try {
+        if (!('caches' in window) || !navigator.onLine) return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const urls = [...new Set([...doc.querySelectorAll('img')].map(i => fixUnf(i.getAttribute('src'))).filter(Boolean))];
+        const c = await caches.open(UNF_IMG_CACHE);
+        await Promise.all(urls.map(async u => {
+          try { if (await c.match(u)) return; const r = await fetch(u, { mode: 'no-cors' }); await c.put(u, r); } catch (e) { /* sin conexión */ }
+        }));
+      } catch (e) { /* Cache API no disponible */ }
+    }
+
+    async function initUnfbmm() {
+      try {
+        const seed = await loadData('unfbmm_seed.json', '__UNFSEED');
+        let cached = await idbGet('unfbmm_v1');
+        if (!cached || !cached.sections || (!cached.lastSync && (cached.seedV || 0) < seed.v)) {
+          cached = { seedV: seed.v, lastSync: null, sections: seed.sections };
+          await idbPut('unfbmm_v1', cached);
+        }
+        UNF = cached;
+      } catch (err) { console.error(err); }
+      renderUnfList();
+      window.addEventListener('online', () => { renderUnfList(); maybeAutoSyncUnf(true); });
+      window.addEventListener('offline', renderUnfList);
+      if (navigator.onLine) { maybeAutoSyncUnf(true); }
+    }
+
+    function unfStatusText() {
+      if (!UNF) return '⏳ Cargando...';
+      const net = navigator.onLine ? '🟢 En línea' : '🔴 Sin conexión';
+      const last = UNF.lastSync
+        ? 'Sincronizado: ' + new Date(UNF.lastSync).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })
+        : 'Copia incluida en la app (aún sin sincronizar)';
+      return `${net} · ${last}`;
+    }
+
+    function renderUnfList() {
+      const box = document.getElementById('unfList');
+      if (!box) return;
+      document.getElementById('unfStatus').textContent = unfStatusText();
+      if (!UNF) { box.innerHTML = ''; return; }
+      box.innerHTML = UNF.sections.map(s => `
+        <button class="unf-item" onclick="openUnf('${s.id}')">
+          <span class="unf-ico">${s.icon}</span>
+          <span><span class="unf-it">${esc(s.title)}</span><br><span class="unf-ds">${esc(s.desc || '')}</span></span>
+        </button>`).join('');
+    }
+
+    function openUnf(id) {
+      const s = UNF && UNF.sections.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('unfList').style.display = 'none';
+      document.getElementById('unfReader').style.display = 'block';
+      document.getElementById('unfReaderTitle').textContent = s.icon + ' ' + s.title;
+      document.getElementById('unfReaderBody').innerHTML = fixUnf(s.html);
+      document.getElementById('unfSrcLink').href = s.url || 'https://unfbmm.org/';
+      document.querySelectorAll('#unfReaderBody img').forEach(im => { im.onerror = () => { im.style.display = 'none'; }; });
+      cacheUnfImages(s.html);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showUnfList() {
+      document.getElementById('unfReader').style.display = 'none';
+      document.getElementById('unfList').style.display = 'block';
+    }
+
+    function maybeAutoSyncUnf(force) {
+      if (!UNF || unfSyncing || !navigator.onLine) return;
+      if (unfAuto && !force) return;
+      const stale = !UNF.lastSync || (Date.now() - UNF.lastSync > 6 * 3600 * 1000);
+      if (stale) { unfAuto = true; syncUnfbmm(false); }
+      else UNF.sections.forEach(s => cacheUnfImages(s.html));
+    }
+
+    async function syncUnfbmm(manual) {
+      if (!UNF || unfSyncing) return;
+      const btn = document.getElementById('unfSyncBtn');
+      if (!navigator.onLine) { if (manual) showToast('Sin conexión: se muestra la copia guardada'); renderUnfList(); return; }
+      unfSyncing = true;
+      btn.disabled = true; btn.textContent = '⏳ Sincronizando…';
+      let ok = 0, fail = 0;
+      for (const s of UNF.sections) {
+        try {
+          const r = await fetch(`https://unfbmm.org/wp-json/wp/v2/${s.kind}?slug=${encodeURIComponent(s.slug)}&_fields=slug,modified,content,link`);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          if (!Array.isArray(j) || !j.length) throw new Error('vacío');
+          const html = cleanHTML(j[0].content && j[0].content.rendered || '');
+          if (html.replace(/<[^>]*>/g, '').trim().length < 10 && !/<img/i.test(html)) throw new Error('sin contenido');
+          s.html = html; s.modified = j[0].modified; if (j[0].link) s.url = j[0].link;
+          ok++;
+          await cacheUnfImages(html);
+        } catch (e) { console.warn('UNFBMM sync', s.slug, e); fail++; }
+      }
+      if (ok) { UNF.lastSync = Date.now(); await idbPut('unfbmm_v1', UNF); }
+      unfSyncing = false;
+      btn.disabled = false; btn.textContent = '🔄 Sincronizar ahora';
+      renderUnfList();
+      if (manual || ok) showToast(ok ? (fail ? `Sincronizado (${ok} de ${ok + fail} secciones)` : '✅ UNFBMM sincronizada') : 'No se pudo sincronizar; se muestra la copia guardada');
+      if (document.getElementById('unfReader').style.display === 'block') { /* refrescar lector abierto */
+        const t = document.getElementById('unfReaderTitle').textContent;
+        const s = UNF.sections.find(x => t.includes(x.title));
+        if (s) openUnf(s.id);
+      }
+    }
+
+    window.addEventListener('unhandledrejection', ev => { console.warn('Promesa rechazada:', ev.reason); ev.preventDefault(); });
+
+    // ========= PWA INSTALL & SERVICE WORKER =========
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-block';
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBtn').style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator && !window.AndroidNative) {
+      window.addEventListener('load', () => {
+        try { navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW:', err)); }
+        catch (err) { console.warn('SW:', err); }
+      });
+    }
+
+    // ========= BOOT =========
+    loadState();
+    loadTodayDevotional();
+    renderThemes();
+    renderArticulos();
+    syncHeaderH();
+    window.addEventListener('resize', syncHeaderH);
+    initBible();
+    initHimnario();
+    initArticulos();
+    initHistoria();
+    initPrincipios();
+    initUnfbmm();
+  </script>
+</body>
+</html>
